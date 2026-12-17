@@ -27,10 +27,26 @@ class Settings(PluginSettings):
         "synology_username": "",
         "synology_password": "",
         "synology_link_expiry": "0",  # 0 means never expire
+        "unmanic_library_path": "/library",  # where the NAS folder is mounted inside Unmanic
+        "synology_library_path": "",  # the same folder as the NAS sees it, e.g. /hg-content/transcode
     }
 
     def __init__(self, *args, **kwargs):
         super(Settings, self).__init__(*args, **kwargs)
+
+
+def synology_path(path, unmanic_root, synology_root):
+    """
+    Translate a path as Unmanic sees it into the path the Synology NAS knows.
+
+    Paths outside unmanic_root, or any path when synology_root is empty, come back unchanged.
+    """
+    unmanic_root = unmanic_root.rstrip('/')
+    if not synology_root or not unmanic_root:
+        return path
+    if path != unmanic_root and not path.startswith(unmanic_root + '/'):
+        return path
+    return synology_root.rstrip('/') + path[len(unmanic_root):]
 
 
 def create_synology_public_link(file_path, settings):
@@ -52,6 +68,12 @@ def create_synology_public_link(file_path, settings):
         logger.error("Synology credentials not properly configured")
         return None
     
+    file_path = synology_path(
+        file_path,
+        settings.get_setting('unmanic_library_path'),
+        settings.get_setting('synology_library_path'),
+    )
+
     try:
         # Step 1: Authenticate
         login_url = f"{syno_url}/webapi/auth.cgi"
