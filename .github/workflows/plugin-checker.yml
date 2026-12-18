@@ -145,6 +145,8 @@ jobs:
     needs: [plugins-contain-required-files]
     runs-on: ubuntu-latest
     name: Build the plugin repository
+    permissions:
+      contents: write
     steps:
 
     # Fetch and read sucess file
@@ -220,4 +222,4 @@ jobs:
         BRANCH: repo
         FOLDER: repo
         SQUASH_HISTORY: true
-        GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
